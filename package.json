@@ -60,7 +60,7 @@
 	"overrides": {
 		"serialize-javascript": "^7.0.3",
 		"minimatch": "^11.0.1",
-		"npm-packlist": {
+		"glob@7.2.3": {
 			"minimatch": "^3.1.2"
 		},
 		"smol-toml": "^1.9.0",
