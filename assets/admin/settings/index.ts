@@ -53,7 +53,7 @@ interface LMStudioModel {
 }
 
 // Cache to store the retrieved reasoning configurations of each model.
-let modelCapabilitiesMap: Record<string, ModelCapabilities> = {};
+let modelCapabilitiesMap: Record< string, ModelCapabilities > = {};
 
 // Safely retrieve the settings passed from WordPress PHP.
 const settings = window.AIProviderForLMStudioSettings || {};
@@ -88,14 +88,15 @@ const getSVGElement = ( name: string ): HTMLImageElement | null => {
  *
  * @param {LMStudioModel} model Model object.
  */
-const getModelId = ( model: LMStudioModel ): string => model?.id || model?.name || '';
+const getModelId = ( model: LMStudioModel ): string =>
+	model?.id || model?.name || '';
 
 /**
  * Get the currently selected Model ID in the select box.
  */
 const getSelectedModelId = (): string => {
 	const select = document.getElementById(
-		'ai_provider_for_lm_studio_settings-model',
+		'ai_provider_for_lm_studio_settings-model'
 	) as HTMLSelectElement | null;
 	return select?.value || '';
 };
@@ -106,7 +107,7 @@ const getSelectedModelId = (): string => {
  */
 const renderCapabilitiesBadges = (): void => {
 	const select = document.getElementById(
-		'ai_provider_for_lm_studio_settings-model',
+		'ai_provider_for_lm_studio_settings-model'
 	) as HTMLSelectElement | null;
 	const container = document.getElementById( 'lmstudio-models-container' );
 
@@ -115,7 +116,9 @@ const renderCapabilitiesBadges = (): void => {
 	}
 
 	// Find or create badges container
-	let badgesContainer = document.getElementById( 'lmstudio-capabilities-badges-container' );
+	let badgesContainer = document.getElementById(
+		'lmstudio-capabilities-badges-container'
+	);
 	if ( ! badgesContainer ) {
 		badgesContainer = document.createElement( 'div' );
 		badgesContainer.id = 'lmstudio-capabilities-badges-container';
@@ -148,7 +151,11 @@ const renderCapabilitiesBadges = (): void => {
 		if ( svg ) {
 			visionBadge.appendChild( svg );
 		}
-		visionBadge.appendChild( document.createTextNode( __( 'Vision', 'ai-provider-for-lm-studio' ) ) );
+		visionBadge.appendChild(
+			document.createTextNode(
+				__( 'Vision', 'ai-provider-for-lm-studio' )
+			)
+		);
 		badgesContainer.appendChild( visionBadge );
 	}
 
@@ -160,7 +167,11 @@ const renderCapabilitiesBadges = (): void => {
 		if ( svg ) {
 			toolBadge.appendChild( svg );
 		}
-		toolBadge.appendChild( document.createTextNode( __( 'Tool Calling', 'ai-provider-for-lm-studio' ) ) );
+		toolBadge.appendChild(
+			document.createTextNode(
+				__( 'Tool Calling', 'ai-provider-for-lm-studio' )
+			)
+		);
 		badgesContainer.appendChild( toolBadge );
 	}
 
@@ -177,7 +188,11 @@ const renderCapabilitiesBadges = (): void => {
 		if ( svg ) {
 			reasoningBadge.appendChild( svg );
 		}
-		reasoningBadge.appendChild( document.createTextNode( __( 'Reasoning', 'ai-provider-for-lm-studio' ) ) );
+		reasoningBadge.appendChild(
+			document.createTextNode(
+				__( 'Reasoning', 'ai-provider-for-lm-studio' )
+			)
+		);
 		badgesContainer.appendChild( reasoningBadge );
 	}
 
@@ -195,12 +210,8 @@ const renderCapabilitiesBadges = (): void => {
  * @param {string} savedReasoning Previously saved reasoning value.
  */
 const renderReasoning = ( savedReasoning: string ): void => {
-	const container = document.getElementById(
-		'lmstudio-reasoning-container',
-	);
-	const fieldset = document.getElementById(
-		'lmstudio-reasoning-fieldset',
-	);
+	const container = document.getElementById( 'lmstudio-reasoning-container' );
+	const fieldset = document.getElementById( 'lmstudio-reasoning-fieldset' );
 
 	// Stop if the reasoning UI containers are missing from the page layout.
 	if ( ! container || ! fieldset ) {
@@ -208,7 +219,9 @@ const renderReasoning = ( savedReasoning: string ): void => {
 	}
 
 	// Remove any previously rendered radio labels (keep the <legend>).
-	Array.from( fieldset.querySelectorAll( 'label' ) ).forEach( ( el ) => el.remove() );
+	Array.from( fieldset.querySelectorAll( 'label' ) ).forEach( ( el ) =>
+		el.remove()
+	);
 
 	const modelId = getSelectedModelId();
 	const capabilities = modelId ? modelCapabilitiesMap[ modelId ] : null;
@@ -238,7 +251,7 @@ const renderReasoning = ( savedReasoning: string ): void => {
 			: modelDefault;
 
 	const hiddenInput = document.getElementById(
-		'ai_provider_for_lm_studio_settings-reasoning',
+		'ai_provider_for_lm_studio_settings-reasoning'
 	) as HTMLInputElement | null;
 
 	// Sync the hidden form input so it saves correctly when the user submits the settings page.
@@ -267,7 +280,9 @@ const renderReasoning = ( savedReasoning: string ): void => {
 			if ( hiddenInput ) {
 				hiddenInput.value = option;
 			}
-			Array.from( fieldset.querySelectorAll( 'label' ) ).forEach( ( el ) => el.classList.remove( 'lmstudio-checked' ) );
+			Array.from( fieldset.querySelectorAll( 'label' ) ).forEach(
+				( el ) => el.classList.remove( 'lmstudio-checked' )
+			);
 			label.classList.add( 'lmstudio-checked' );
 		} );
 
@@ -295,12 +310,24 @@ const renderReasoning = ( savedReasoning: string ): void => {
 		const descDiv = document.createElement( 'div' );
 		descDiv.className = 'lmstudio-card-desc';
 		if ( option === 'on' ) {
-			descDiv.textContent = __( 'Enable full deep thinking reasoning capability for high-quality problem solving.', 'ai-provider-for-lm-studio' );
+			descDiv.textContent = __(
+				'Enable full deep thinking reasoning capability for high-quality problem solving.',
+				'ai-provider-for-lm-studio'
+			);
 		} else if ( option === 'off' ) {
-			descDiv.textContent = __( 'Disable reasoning mode for standard fast responses without extended thinking cycles.', 'ai-provider-for-lm-studio' );
+			descDiv.textContent = __(
+				'Disable reasoning mode for standard fast responses without extended thinking cycles.',
+				'ai-provider-for-lm-studio'
+			);
 		} else {
-			/* translators: %s: reasoning option mode label */
-			descDiv.textContent = sprintf( __( 'Activate "%s" reasoning capability mode.', 'ai-provider-for-lm-studio' ), capitalised );
+			descDiv.textContent = sprintf(
+				/* translators: %s: reasoning option mode label */
+				__(
+					'Activate "%s" reasoning capability mode.',
+					'ai-provider-for-lm-studio'
+				),
+				capitalised
+			);
 		}
 		label.appendChild( descDiv );
 
@@ -326,10 +353,10 @@ const renderReasoning = ( savedReasoning: string ): void => {
  */
 const renderModels = (
 	models: LMStudioModel[],
-	selectedModel: string,
+	selectedModel: string
 ): void => {
 	const select = document.getElementById(
-		'ai_provider_for_lm_studio_settings-model',
+		'ai_provider_for_lm_studio_settings-model'
 	) as HTMLSelectElement | null;
 	const status = document.getElementById( 'lmstudio-model-status' );
 
@@ -343,7 +370,10 @@ const renderModels = (
 	// Add the placeholder default option allowing fallback to general client model.
 	const defaultOption = document.createElement( 'option' );
 	defaultOption.value = '';
-	defaultOption.textContent = __( 'Use model selected by AI Client', 'ai-provider-for-lm-studio' );
+	defaultOption.textContent = __(
+		'Use model selected by AI Client',
+		'ai-provider-for-lm-studio'
+	);
 	select.appendChild( defaultOption );
 
 	let hasSelectedModel = false;
@@ -356,7 +386,11 @@ const renderModels = (
 		if ( svg ) {
 			noModelsBadge.appendChild( svg );
 		}
-		noModelsBadge.appendChild( document.createTextNode( __( 'No models found', 'ai-provider-for-lm-studio' ) ) );
+		noModelsBadge.appendChild(
+			document.createTextNode(
+				__( 'No models found', 'ai-provider-for-lm-studio' )
+			)
+		);
 		status.innerHTML = '';
 		status.appendChild( noModelsBadge );
 
@@ -364,8 +398,11 @@ const renderModels = (
 		if ( selectedModel ) {
 			const selectedOnlyOption = document.createElement( 'option' );
 			selectedOnlyOption.value = selectedModel;
-			/* translators: %s: Saved model identifier */
-			selectedOnlyOption.textContent = sprintf( __( '%s (saved)', 'ai-provider-for-lm-studio' ), selectedModel );
+			selectedOnlyOption.textContent = sprintf(
+				/* translators: %s: Saved model identifier */
+				__( '%s (saved)', 'ai-provider-for-lm-studio' ),
+				selectedModel
+			);
 			selectedOnlyOption.selected = true;
 			select.appendChild( selectedOnlyOption );
 		}
@@ -398,8 +435,11 @@ const renderModels = (
 	if ( selectedModel && ! hasSelectedModel ) {
 		const missingOption = document.createElement( 'option' );
 		missingOption.value = selectedModel;
-		/* translators: %s: Saved model identifier */
-		missingOption.textContent = sprintf( __( '%s (saved)', 'ai-provider-for-lm-studio' ), selectedModel );
+		missingOption.textContent = sprintf(
+			/* translators: %s: Saved model identifier */
+			__( '%s (saved)', 'ai-provider-for-lm-studio' ),
+			selectedModel
+		);
 		missingOption.selected = true;
 		select.appendChild( missingOption );
 	}
@@ -407,8 +447,13 @@ const renderModels = (
 	// Render the model loaded count beautifully
 	const countText = sprintf(
 		/* translators: %d: number of models loaded */
-		_n( '%d model loaded', '%d models loaded', models.length, 'ai-provider-for-lm-studio' ),
-		models.length,
+		_n(
+			'%d model loaded',
+			'%d models loaded',
+			models.length,
+			'ai-provider-for-lm-studio'
+		),
+		models.length
 	);
 	const successBadge = document.createElement( 'span' );
 	successBadge.className = 'lmstudio-loader-badge lmstudio-success-badge';
@@ -438,10 +483,10 @@ const renderModels = (
  */
 const renderDecisionModels = (
 	models: LMStudioModel[],
-	selectedDecisionModel: string,
+	selectedDecisionModel: string
 ): void => {
 	const decisionSelect = document.getElementById(
-		'ai_provider_for_lm_studio_settings-decision-model',
+		'ai_provider_for_lm_studio_settings-decision-model'
 	) as HTMLSelectElement | null;
 	const status = document.getElementById( 'lmstudio-decision-model-status' );
 
@@ -453,7 +498,10 @@ const renderDecisionModels = (
 
 	const defaultOption = document.createElement( 'option' );
 	defaultOption.value = '';
-	defaultOption.textContent = __( 'Use model selected by AI Client', 'ai-provider-for-lm-studio' );
+	defaultOption.textContent = __(
+		'Use model selected by AI Client',
+		'ai-provider-for-lm-studio'
+	);
 	decisionSelect.appendChild( defaultOption );
 
 	let hasSelectedDecisionModel = false;
@@ -461,15 +509,23 @@ const renderDecisionModels = (
 	if ( models.length === 0 ) {
 		const emptyBadge = document.createElement( 'span' );
 		emptyBadge.className = 'lmstudio-loader-badge';
-		emptyBadge.appendChild( document.createTextNode( __( '0 decision models loaded', 'ai-provider-for-lm-studio' ) ) );
+		emptyBadge.appendChild(
+			document.createTextNode(
+				__( '0 decision models loaded', 'ai-provider-for-lm-studio' )
+			)
+		);
 		status.innerHTML = '';
 		status.appendChild( emptyBadge );
 
 		if ( selectedDecisionModel ) {
-			const selectedDecisionOnlyOption = document.createElement( 'option' );
+			const selectedDecisionOnlyOption =
+				document.createElement( 'option' );
 			selectedDecisionOnlyOption.value = selectedDecisionModel;
-			/* translators: %s: Saved model identifier */
-			selectedDecisionOnlyOption.textContent = sprintf( __( '%s (saved)', 'ai-provider-for-lm-studio' ), selectedDecisionModel );
+			selectedDecisionOnlyOption.textContent = sprintf(
+				/* translators: %s: Saved model identifier */
+				__( '%s (saved)', 'ai-provider-for-lm-studio' ),
+				selectedDecisionModel
+			);
 			selectedDecisionOnlyOption.selected = true;
 			decisionSelect.appendChild( selectedDecisionOnlyOption );
 		}
@@ -499,16 +555,24 @@ const renderDecisionModels = (
 	if ( selectedDecisionModel && ! hasSelectedDecisionModel ) {
 		const missingOption = document.createElement( 'option' );
 		missingOption.value = selectedDecisionModel;
-		/* translators: %s: Saved model identifier */
-		missingOption.textContent = sprintf( __( '%s (saved)', 'ai-provider-for-lm-studio' ), selectedDecisionModel );
+		missingOption.textContent = sprintf(
+			/* translators: %s: Saved model identifier */
+			__( '%s (saved)', 'ai-provider-for-lm-studio' ),
+			selectedDecisionModel
+		);
 		missingOption.selected = true;
 		decisionSelect.appendChild( missingOption );
 	}
 
 	const countText = sprintf(
 		/* translators: %d: number of decision models loaded */
-		_n( '%d decision model loaded', '%d decision models loaded', models.length, 'ai-provider-for-lm-studio' ),
-		models.length,
+		_n(
+			'%d decision model loaded',
+			'%d decision models loaded',
+			models.length,
+			'ai-provider-for-lm-studio'
+		),
+		models.length
 	);
 	const successBadge = document.createElement( 'span' );
 	successBadge.className = 'lmstudio-loader-badge lmstudio-success-badge';
@@ -537,7 +601,11 @@ const renderError = ( message: string ): void => {
 	if ( svg ) {
 		errorBadge.appendChild( svg );
 	}
-	errorBadge.appendChild( document.createTextNode( __( 'Connection failed', 'ai-provider-for-lm-studio' ) ) );
+	errorBadge.appendChild(
+		document.createTextNode(
+			__( 'Connection failed', 'ai-provider-for-lm-studio' )
+		)
+	);
 	status.innerHTML = '';
 	status.appendChild( errorBadge );
 };
@@ -546,7 +614,7 @@ const renderError = ( message: string ): void => {
 const loadModels = ( selectedModel: string ): void => {
 	const status = document.getElementById( 'lmstudio-model-status' );
 	const select = document.getElementById(
-		'ai_provider_for_lm_studio_settings-model',
+		'ai_provider_for_lm_studio_settings-model'
 	) as HTMLSelectElement | null;
 
 	if ( ! status ) {
@@ -562,11 +630,15 @@ const loadModels = ( selectedModel: string ): void => {
 	const spinner = document.createElement( 'div' );
 	spinner.className = 'lmstudio-spinner';
 	loadingBadge.appendChild( spinner );
-	loadingBadge.appendChild( document.createTextNode( __( 'Fetching models…', 'ai-provider-for-lm-studio' ) ) );
+	loadingBadge.appendChild(
+		document.createTextNode(
+			__( 'Fetching models…', 'ai-provider-for-lm-studio' )
+		)
+	);
 	status.innerHTML = '';
 	status.appendChild( loadingBadge );
 
-	apiFetch<LMStudioModel[]>( {
+	apiFetch< LMStudioModel[] >( {
 		path: '/ai-provider-for-lm-studio/v1/models',
 	} )
 		.then( ( models ) => {
@@ -579,7 +651,8 @@ const loadModels = ( selectedModel: string ): void => {
 			}
 			const err = error as { message?: string };
 			renderError(
-				err?.message || __( 'Failed to load models.', 'ai-provider-for-lm-studio' ),
+				err?.message ||
+					__( 'Failed to load models.', 'ai-provider-for-lm-studio' )
 			);
 		} );
 };
@@ -588,7 +661,7 @@ const loadModels = ( selectedModel: string ): void => {
 const loadDecisionModels = ( selectedDecisionModel: string ): void => {
 	const status = document.getElementById( 'lmstudio-decision-model-status' );
 	const decisionSelect = document.getElementById(
-		'ai_provider_for_lm_studio_settings-decision-model',
+		'ai_provider_for_lm_studio_settings-decision-model'
 	) as HTMLSelectElement | null;
 
 	if ( ! status || ! decisionSelect ) {
@@ -602,11 +675,15 @@ const loadDecisionModels = ( selectedDecisionModel: string ): void => {
 	const spinner = document.createElement( 'div' );
 	spinner.className = 'lmstudio-spinner';
 	loadingBadge.appendChild( spinner );
-	loadingBadge.appendChild( document.createTextNode( __( 'Fetching decision models…', 'ai-provider-for-lm-studio' ) ) );
+	loadingBadge.appendChild(
+		document.createTextNode(
+			__( 'Fetching decision models…', 'ai-provider-for-lm-studio' )
+		)
+	);
 	status.innerHTML = '';
 	status.appendChild( loadingBadge );
 
-	apiFetch<LMStudioModel[]>( {
+	apiFetch< LMStudioModel[] >( {
 		path: '/ai-provider-for-lm-studio/v1/decision-models',
 	} )
 		.then( ( models ) => {
@@ -618,12 +695,21 @@ const loadDecisionModels = ( selectedDecisionModel: string ): void => {
 			const err = error as { message?: string };
 			const errorBadge = document.createElement( 'span' );
 			errorBadge.className = 'lmstudio-loader-badge lmstudio-error-badge';
-			errorBadge.title = err?.message || __( 'Failed to load decision models.', 'ai-provider-for-lm-studio' );
+			errorBadge.title =
+				err?.message ||
+				__(
+					'Failed to load decision models.',
+					'ai-provider-for-lm-studio'
+				);
 			const svg = getSVGElement( 'error' );
 			if ( svg ) {
 				errorBadge.appendChild( svg );
 			}
-			errorBadge.appendChild( document.createTextNode( __( 'Connection failed', 'ai-provider-for-lm-studio' ) ) );
+			errorBadge.appendChild(
+				document.createTextNode(
+					__( 'Connection failed', 'ai-provider-for-lm-studio' )
+				)
+			);
 			status.innerHTML = '';
 			status.appendChild( errorBadge );
 		} );
@@ -636,7 +722,7 @@ const loadDecisionModels = ( selectedDecisionModel: string ): void => {
  * @param {string} savedReasoning Currently saved reasoning mode.
  */
 const loadCapabilities = ( savedReasoning: string ): void => {
-	apiFetch<Record<string, ModelCapabilities>>( {
+	apiFetch< Record< string, ModelCapabilities > >( {
 		path: '/ai-provider-for-lm-studio/v1/capabilities',
 	} )
 		.then( ( capabilities ) => {

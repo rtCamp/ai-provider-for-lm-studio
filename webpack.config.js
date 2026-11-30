@@ -7,7 +7,7 @@ module.exports = {
 		'admin/settings': path.resolve(
 			process.cwd(),
 			'assets/admin/settings',
-			'index.ts',
+			'index.ts'
 		),
 	},
 };

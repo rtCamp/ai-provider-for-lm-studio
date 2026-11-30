@@ -14,6 +14,7 @@
 		"noImplicitReturns": true,
 		"noPropertyAccessFromIndexSignature": true,
 		"noUncheckedIndexedAccess": true,
+		"noUncheckedSideEffectImports": false,
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
 		"strictFunctionTypes": true,
@@ -22,7 +23,6 @@
 		"declaration": true,
 		"declarationMap": true,
 		"sourceMap": true,
-		"esModuleInterop": false,
 		"forceConsistentCasingInFileNames": true,
 		"isolatedModules": true,
 		"verbatimModuleSyntax": false,
@@ -35,10 +35,9 @@
 		"incremental": true,
 		"skipLibCheck": true,
 		"typeRoots": ["./node_modules/@types"],
-		"baseUrl": "./assets/admin",
 		"outDir": "./build",
 		"paths": {
-			"@/*": ["./*"]
+			"@/*": ["./assets/admin/*"]
 		}
 	},
 	"include": ["assets/admin/**/*", "**/*.ts", "**/*.tsx"],
