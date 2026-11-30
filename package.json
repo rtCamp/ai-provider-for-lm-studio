@@ -59,9 +59,12 @@
 	},
 	"overrides": {
 		"serialize-javascript": "^7.0.3",
-		"minimatch" : "^11.0.1",
-		"smol-toml" : "^1.9.0",
-		"katex" : "^0.18.2",
-		"js-yaml" : "^5.4.1"
+		"minimatch": "^11.0.1",
+		"npm-packlist": {
+			"minimatch": "^3.1.2"
+		},
+		"smol-toml": "^1.9.0",
+		"katex": "^0.18.2",
+		"js-yaml": "^5.4.1"
 	}
 }
