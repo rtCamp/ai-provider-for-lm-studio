@@ -56,5 +56,12 @@
 		"i18n:pot": "wp i18n make-pot . languages/ai-provider-for-lm-studio.pot --domain=ai-provider-for-lm-studio --exclude=node_modules,vendor,tests",
 		"lint": "npm-run-all --parallel lint:*",
 		"plugin-zip": "wp-scripts plugin-zip"
+	},
+	"overrides": {
+		"serialize-javascript": "^7.0.3",
+		"minimatch" : "^11.0.1",
+		"smol-toml" : "^1.9.0",
+		"katex" : "^0.18.2",
+		"js-yaml" : "^5.4.1"
 	}
 }
