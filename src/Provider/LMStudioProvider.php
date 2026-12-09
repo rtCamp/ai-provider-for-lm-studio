@@ -25,6 +25,7 @@ use WordPress\AiClient\Providers\Models\DTO\SupportedOption;
 use WordPress\AiClient\Providers\Models\Enums\OptionEnum;
 use rtCamp\AIProviderForLMStudio\Metadata\LMStudioModelMetadataDirectory;
 use rtCamp\AIProviderForLMStudio\Models\LMStudioDecisionModel;
+use rtCamp\AIProviderForLMStudio\Models\LMStudioEmbeddingGenerationModel;
 use rtCamp\AIProviderForLMStudio\Models\LMStudioTextGenerationModel;
 
 /**
@@ -130,6 +131,9 @@ class LMStudioProvider extends AbstractApiProvider {
 	): ModelInterface {
 		$capabilities = $model_metadata->getSupportedCapabilities();
 		foreach ( $capabilities as $capability ) {
+			if ( $capability->isEmbeddingGeneration() ) {
+				return new LMStudioEmbeddingGenerationModel( $model_metadata, $provider_metadata );
+			}
 			if ( $capability->isTextGeneration() ) {
 				return new LMStudioTextGenerationModel( $model_metadata, $provider_metadata );
 			}
