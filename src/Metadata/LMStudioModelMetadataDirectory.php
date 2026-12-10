@@ -81,7 +81,18 @@ class LMStudioModelMetadataDirectory extends AbstractApiBasedModelMetadataDirect
 				continue;
 			}
 
-			if ( ! isset( $model_entry['type'] ) || ! is_string( $model_entry['type'] ) || 'llm' !== $model_entry['type'] ) {
+			if ( ! isset( $model_entry['type'] ) || ! is_string( $model_entry['type'] ) ) {
+				continue;
+			}
+
+			$model_name = $model_entry['key'];
+
+			if ( 'embedding' === $model_entry['type'] ) {
+				$models_map[ $model_name ] = $this->buildEmbeddingModelMetadata( $model_name, $model_entry );
+				continue;
+			}
+
+			if ( 'llm' !== $model_entry['type'] ) {
 				continue;
 			}
 
@@ -90,8 +101,7 @@ class LMStudioModelMetadataDirectory extends AbstractApiBasedModelMetadataDirect
 				continue;
 			}
 
-			$model_name = $model_entry['key'];
-			$metadata   = $this->buildModelMetadata( $model_name, $model_entry );
+			$metadata = $this->buildModelMetadata( $model_name, $model_entry );
 
 			$models_map[ $model_name ] = $metadata;
 		}
@@ -163,6 +173,36 @@ class LMStudioModelMetadataDirectory extends AbstractApiBasedModelMetadataDirect
 			[
 				CapabilityEnum::textGeneration(),
 				CapabilityEnum::chatHistory(),
+			],
+			$options
+		);
+	}
+
+	/**
+	 * Builds a ModelMetadata object for an embedding model.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string               $model_name The model name.
+	 * @param array<string, mixed> $details    The model entry data from /api/v1/models.
+	 * @return \WordPress\AiClient\Providers\Models\DTO\ModelMetadata The model metadata.
+	 */
+	private function buildEmbeddingModelMetadata( string $model_name, array $details ): ModelMetadata {
+		$display_name = isset( $details['display_name'] ) && is_string( $details['display_name'] ) && '' !== trim( $details['display_name'] )
+			? $details['display_name']
+			: $model_name;
+
+		$options = [
+			new SupportedOption( OptionEnum::inputModalities(), [ [ ModalityEnum::text() ] ] ),
+			new SupportedOption( OptionEnum::dimensions() ),
+			new SupportedOption( OptionEnum::customOptions() ),
+		];
+
+		return new ModelMetadata(
+			$model_name,
+			$display_name,
+			[
+				CapabilityEnum::embeddingGeneration(),
 			],
 			$options
 		);
