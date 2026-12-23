@@ -62,6 +62,10 @@ Yes. Enter the full base URL (including port) in **Settings > LM Studio Settings
 
 Yes. When a model loaded in LM Studio has vision capabilities, the plugin automatically uses the multimodal input format when image parts are included in a prompt. No additional configuration is needed.
 
+= Does it support function (tool) calling? =
+
+Yes. Requests that use function calling, such as WordPress Abilities, go to LM Studio's OpenAI-compatible `/v1/chat/completions` endpoint. Models with native tool use support in LM Studio, such as Qwen 2.5, Llama 3.1 and 3.2, and Mistral, give the most reliable results.
+
 = Can this plugin generate images? =
 
 No. LM Studio supports LLM inference only. Text-to-image (image generation) is not available through this plugin.

@@ -1,0 +1,250 @@
+<?php
+/**
+ * LM Studio Chat Completions Model.
+ *
+ * @package rtCamp\AIProviderForLMStudio
+ *
+ * @since 1.3.0
+ */
+
+declare( strict_types=1 );
+
+namespace rtCamp\AIProviderForLMStudio\Models;
+
+use WordPress\AiClient\Messages\DTO\Message;
+use WordPress\AiClient\Providers\Http\DTO\Request;
+use WordPress\AiClient\Providers\Http\Enums\HttpMethodEnum;
+use WordPress\AiClient\Providers\OpenAiCompatibleImplementation\AbstractOpenAiCompatibleTextGenerationModel;
+use rtCamp\AIProviderForLMStudio\Provider\LMStudioProvider;
+use rtCamp\AIProviderForLMStudio\Settings\LMStudioSettings;
+
+/**
+ * Text generation through LM Studio's OpenAI-compatible /v1/chat/completions endpoint.
+ *
+ * Used for function calling, which LM Studio's native /api/v1/chat endpoint does not support.
+ *
+ * @since 1.3.0
+ */
+class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGenerationModel {
+
+	/**
+	 * JSON schema keywords whose value is a map of schemas.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @var string[]
+	 */
+	private const SCHEMA_MAP_KEYS = [ 'properties', 'patternProperties', 'definitions', '$defs' ];
+
+	/**
+	 * JSON schema keywords whose value is a single schema.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @var string[]
+	 */
+	private const SCHEMA_KEYS = [ 'additionalProperties', 'additionalItems', 'items', 'not' ];
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array $prompt Prompt messages.
+	 * @phpstan-param list<\WordPress\AiClient\Messages\DTO\Message> $prompt
+	 * @return array<string, mixed>
+	 */
+	protected function prepareGenerateTextParams( array $prompt ): array {
+		$params = parent::prepareGenerateTextParams( $prompt );
+
+		$selected_model = LMStudioSettings::get_selected_model();
+		if ( '' !== $selected_model ) {
+			$params['model'] = $selected_model;
+		}
+
+		return $params;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The base class accepts one function response per message, but the AI Client returns the results of
+	 * parallel calls in a single message, so each part is sent as its own message.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array       $messages          Prompt messages.
+	 * @param string|null $system_instruction System instruction.
+	 * @phpstan-param list<\WordPress\AiClient\Messages\DTO\Message> $messages
+	 * @return list<array<string, mixed>>
+	 */
+	protected function prepareMessagesParam( array $messages, ?string $system_instruction = null ): array {
+		$split_messages = [];
+
+		foreach ( $messages as $message ) {
+			$parts = $message->getParts();
+			if ( count( $parts ) < 2 || ! $this->hasFunctionResponse( $parts ) ) {
+				$split_messages[] = $message;
+				continue;
+			}
+
+			foreach ( $parts as $part ) {
+				$split_messages[] = new Message( $message->getRole(), [ $part ] );
+			}
+		}
+
+		return parent::prepareMessagesParam( $split_messages, $system_instruction );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * LM Studio expects the schema wrapped as `{name, schema}`, as in the OpenAI API.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array<string, mixed>|null $output_schema The output schema.
+	 * @return array<string, mixed>
+	 */
+	protected function prepareResponseFormatParam( ?array $output_schema ): array {
+		return [
+			'type'        => 'json_schema',
+			'json_schema' => [
+				'name'   => 'response',
+				'schema' => $this->encodeEmptySchemasAsObjects( $output_schema ?? [ 'type' => 'object' ] ),
+			],
+		];
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * LM Studio rejects an empty schema or `properties` encoded as `[]`, as an empty PHP array is, and object
+	 * parameters without `properties`.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array $function_declarations The function declarations.
+	 * @phpstan-param list<\WordPress\AiClient\Tools\DTO\FunctionDeclaration> $function_declarations
+	 * @return list<array<string, mixed>>
+	 */
+	protected function prepareToolsParam( array $function_declarations ): array {
+		$tools = parent::prepareToolsParam( $function_declarations );
+
+		foreach ( $tools as $index => $tool ) {
+			if ( ! isset( $tool['function']['parameters'] ) || ! is_array( $tool['function']['parameters'] ) ) {
+				continue;
+			}
+
+			$parameters = $this->encodeEmptySchemasAsObjects( $tool['function']['parameters'] );
+			if ( 'object' === ( $parameters['type'] ?? null ) && ! array_key_exists( 'properties', $parameters ) ) {
+				$parameters['properties'] = new \stdClass();
+			}
+
+			$tools[ $index ]['function']['parameters'] = $parameters;
+		}
+
+		return $tools;
+	}
+
+	/**
+	 * Replaces every empty array that holds a schema or a map of schemas with an object.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array<mixed> $schema JSON schema.
+	 * @return array<mixed>
+	 */
+	private function encodeEmptySchemasAsObjects( array $schema ): array {
+		foreach ( $schema as $key => $value ) {
+			if ( ! is_array( $value ) ) {
+				continue;
+			}
+
+			if ( in_array( $key, self::SCHEMA_MAP_KEYS, true ) ) {
+				$schema[ $key ] = $this->encodeSchemaMap( $value );
+			} elseif ( in_array( $key, self::SCHEMA_KEYS, true ) ) {
+				$schema[ $key ] = $this->encodeSubSchema( $value );
+			} else {
+				$schema[ $key ] = $this->encodeEmptySchemasAsObjects( $value );
+			}
+		}
+
+		return $schema;
+	}
+
+	/**
+	 * Encodes a map of schemas, such as `properties`, so that it and each empty schema in it are objects.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array<mixed> $schemas Map of schemas.
+	 * @return array<mixed>|\stdClass
+	 */
+	private function encodeSchemaMap( array $schemas ) {
+		if ( [] === $schemas ) {
+			return new \stdClass();
+		}
+
+		foreach ( $schemas as $name => $schema ) {
+			if ( ! is_array( $schema ) ) {
+				continue;
+			}
+
+			$schemas[ $name ] = $this->encodeSubSchema( $schema );
+		}
+
+		return $schemas;
+	}
+
+	/**
+	 * Encodes a sub-schema, sending an empty one as an object.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array<mixed> $schema JSON schema.
+	 * @return array<mixed>|\stdClass
+	 */
+	private function encodeSubSchema( array $schema ) {
+		return [] === $schema ? new \stdClass() : $this->encodeEmptySchemasAsObjects( $schema );
+	}
+
+	/**
+	 * Checks whether any of the message parts is a function response.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param \WordPress\AiClient\Messages\DTO\MessagePart[] $parts Message parts.
+	 * @return bool
+	 */
+	private function hasFunctionResponse( array $parts ): bool {
+		foreach ( $parts as $part ) {
+			if ( $part->getType()->isFunctionResponse() ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param \WordPress\AiClient\Providers\Http\Enums\HttpMethodEnum $method  The HTTP method.
+	 * @param string                                                  $path    The API endpoint path, relative to /v1.
+	 * @param array<string, string>                                   $headers The request headers.
+	 * @param mixed                                                   $data    The request data.
+	 * @return \WordPress\AiClient\Providers\Http\DTO\Request
+	 */
+	protected function createRequest( HttpMethodEnum $method, string $path, array $headers = [], $data = null ): Request {
+		return new Request(
+			$method,
+			LMStudioProvider::url( 'v1/' . ltrim( $path, '/' ) ),
+			$headers,
+			$data,
+			$this->getRequestOptions()
+		);
+	}
+}
