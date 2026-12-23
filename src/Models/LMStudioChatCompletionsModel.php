@@ -46,6 +46,15 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	private const SCHEMA_KEYS = [ 'additionalProperties', 'additionalItems', 'items', 'not' ];
 
 	/**
+	 * JSON schema keywords whose value is a list of schemas.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @var string[]
+	 */
+	private const SCHEMA_LIST_KEYS = [ 'anyOf', 'allOf', 'oneOf' ];
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.3.0
@@ -111,7 +120,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 			'type'        => 'json_schema',
 			'json_schema' => [
 				'name'   => 'response',
-				'schema' => $this->encodeEmptySchemasAsObjects( $output_schema ?? [ 'type' => 'object' ] ),
+				'schema' => $this->encodeSubSchema( $output_schema ?? [ 'type' => 'object' ] ),
 			],
 		];
 	}
@@ -133,6 +142,14 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 
 		foreach ( $tools as $index => $tool ) {
 			if ( ! isset( $tool['function']['parameters'] ) || ! is_array( $tool['function']['parameters'] ) ) {
+				continue;
+			}
+
+			if ( [] === $tool['function']['parameters'] ) {
+				$tools[ $index ]['function']['parameters'] = [
+					'type'       => 'object',
+					'properties' => new \stdClass(),
+				];
 				continue;
 			}
 
@@ -163,6 +180,8 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 
 			if ( in_array( $key, self::SCHEMA_MAP_KEYS, true ) ) {
 				$schema[ $key ] = $this->encodeSchemaMap( $value );
+			} elseif ( in_array( $key, self::SCHEMA_LIST_KEYS, true ) ) {
+				$schema[ $key ] = array_map( [ $this, 'encodeListItem' ], $value );
 			} elseif ( in_array( $key, self::SCHEMA_KEYS, true ) ) {
 				$schema[ $key ] = $this->encodeSubSchema( $value );
 			} else {
@@ -195,6 +214,18 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 		}
 
 		return $schemas;
+	}
+
+	/**
+	 * Encodes one schema in a list such as `anyOf`, sending an empty one as an object.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param mixed $schema JSON schema.
+	 * @return mixed
+	 */
+	private function encodeListItem( $schema ) {
+		return is_array( $schema ) ? $this->encodeSubSchema( $schema ) : $schema;
 	}
 
 	/**
