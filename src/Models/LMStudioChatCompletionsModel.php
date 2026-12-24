@@ -141,11 +141,8 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 		$tools = parent::prepareToolsParam( $function_declarations );
 
 		foreach ( $tools as $index => $tool ) {
-			if ( ! isset( $tool['function']['parameters'] ) || ! is_array( $tool['function']['parameters'] ) ) {
-				continue;
-			}
-
-			if ( [] === $tool['function']['parameters'] ) {
+			$parameters = $tool['function']['parameters'] ?? [];
+			if ( ! is_array( $parameters ) || [] === $parameters ) {
 				$tools[ $index ]['function']['parameters'] = [
 					'type'       => 'object',
 					'properties' => new \stdClass(),
@@ -153,7 +150,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 				continue;
 			}
 
-			$parameters = $this->encodeEmptySchemasAsObjects( $tool['function']['parameters'] );
+			$parameters = $this->encodeEmptySchemasAsObjects( $parameters );
 			if ( 'object' === ( $parameters['type'] ?? null ) && ! array_key_exists( 'properties', $parameters ) ) {
 				$parameters['properties'] = new \stdClass();
 			}
