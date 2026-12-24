@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WordPress\AiClient\AiClient;
+use WordPress\AiClient\Providers\Models\DTO\ModelMetadata;
+use WordPress\AiClient\Providers\Models\Enums\CapabilityEnum;
 use rtCamp\AIProviderForLMStudio\Plugin;
 
 /**
@@ -526,7 +528,14 @@ class LMStudioSettings {
 
 			// phpcs:ignore Generic.Commenting.DocComment.MissingShort
 			$model_metadata_directory = $provider_classname::modelMetadataDirectory();
-			$model_metadata_objects   = $model_metadata_directory->listModelMetadata();
+			$model_metadata_objects   = array_values(
+				array_filter(
+					$model_metadata_directory->listModelMetadata(),
+					static function ( ModelMetadata $model_metadata ): bool {
+						return in_array( CapabilityEnum::textGeneration(), $model_metadata->getSupportedCapabilities(), true );
+					}
+				)
+			);
 
 			return new \WP_REST_Response( $model_metadata_objects, 200 );
 		} catch ( \Throwable $e ) {

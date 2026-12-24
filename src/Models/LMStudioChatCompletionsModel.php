@@ -55,6 +55,15 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	private const SCHEMA_LIST_KEYS = [ 'anyOf', 'allOf', 'oneOf' ];
 
 	/**
+	 * JSON schema keywords holding literal data values that must not be rewritten as schemas.
+	 *
+	 * @since 1.2.5
+	 *
+	 * @var string[]
+	 */
+	private const VALUE_KEYS = [ 'default', 'examples', 'enum', 'const' ];
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.3.0
@@ -97,9 +106,20 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 				continue;
 			}
 
+			$other_parts = [];
 			foreach ( $parts as $part ) {
-				$split_messages[] = new Message( $message->getRole(), [ $part ] );
+				if ( $part->getType()->isFunctionResponse() ) {
+					$split_messages[] = new Message( $message->getRole(), [ $part ] );
+				} else {
+					$other_parts[] = $part;
+				}
 			}
+
+			if ( [] === $other_parts ) {
+				continue;
+			}
+
+			$split_messages[] = new Message( $message->getRole(), $other_parts );
 		}
 
 		return parent::prepareMessagesParam( $split_messages, $system_instruction );
@@ -116,11 +136,18 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	 * @return array<string, mixed>
 	 */
 	protected function prepareResponseFormatParam( ?array $output_schema ): array {
+		$schema = empty( $output_schema )
+			? [
+				'type'       => 'object',
+				'properties' => new \stdClass(),
+			]
+			: $this->encodeSubSchema( $output_schema );
+
 		return [
 			'type'        => 'json_schema',
 			'json_schema' => [
 				'name'   => 'response',
-				'schema' => $this->encodeSubSchema( $output_schema ?? [ 'type' => 'object' ] ),
+				'schema' => $schema,
 			],
 		];
 	}
@@ -151,9 +178,6 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 			}
 
 			$parameters = $this->encodeEmptySchemasAsObjects( $parameters );
-			if ( 'object' === ( $parameters['type'] ?? null ) && ! array_key_exists( 'properties', $parameters ) ) {
-				$parameters['properties'] = new \stdClass();
-			}
 
 			$tools[ $index ]['function']['parameters'] = $parameters;
 		}
@@ -181,9 +205,13 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 				$schema[ $key ] = array_map( [ $this, 'encodeListItem' ], $value );
 			} elseif ( in_array( $key, self::SCHEMA_KEYS, true ) ) {
 				$schema[ $key ] = $this->encodeSubSchema( $value );
-			} else {
+			} elseif ( ! in_array( $key, self::VALUE_KEYS, true ) ) {
 				$schema[ $key ] = $this->encodeEmptySchemasAsObjects( $value );
 			}
+		}
+
+		if ( 'object' === ( $schema['type'] ?? null ) && ! array_key_exists( 'properties', $schema ) ) {
+			$schema['properties'] = new \stdClass();
 		}
 
 		return $schema;
