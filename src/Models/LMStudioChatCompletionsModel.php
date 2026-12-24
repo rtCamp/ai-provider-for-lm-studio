@@ -12,9 +12,11 @@ declare( strict_types=1 );
 namespace rtCamp\AIProviderForLMStudio\Models;
 
 use WordPress\AiClient\Messages\DTO\Message;
+use WordPress\AiClient\Messages\DTO\MessagePart;
 use WordPress\AiClient\Providers\Http\DTO\Request;
 use WordPress\AiClient\Providers\Http\Enums\HttpMethodEnum;
 use WordPress\AiClient\Providers\OpenAiCompatibleImplementation\AbstractOpenAiCompatibleTextGenerationModel;
+use WordPress\AiClient\Tools\DTO\FunctionCall;
 use rtCamp\AIProviderForLMStudio\Provider\LMStudioProvider;
 use rtCamp\AIProviderForLMStudio\Settings\LMStudioSettings;
 
@@ -288,6 +290,37 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 		}
 
 		return false;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Decodes empty tool arguments (`{}`) as an object instead of `[]` so WordPress Core's
+	 * `! empty( $args )` check does not turn them into `null` for abilities expecting an object.
+	 *
+	 * @since 1.2.5
+	 *
+	 * @param array<string, mixed> $tool_call_data The tool call data from the API response.
+	 * @return \WordPress\AiClient\Messages\DTO\MessagePart|null The parsed message part for the tool call.
+	 */
+	protected function parseResponseChoiceMessageToolCallPart( array $tool_call_data ): ?MessagePart {
+		$part = parent::parseResponseChoiceMessageToolCallPart( $tool_call_data );
+		if ( null === $part ) {
+			return null;
+		}
+
+		$function_call = $part->getFunctionCall();
+		if ( null === $function_call || [] !== $function_call->getArgs() ) {
+			return $part;
+		}
+
+		return new MessagePart(
+			new FunctionCall(
+				$function_call->getId(),
+				$function_call->getName(),
+				new \stdClass()
+			)
+		);
 	}
 
 	/**
