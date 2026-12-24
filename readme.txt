@@ -1,9 +1,9 @@
 === AI Provider for LM Studio ===
-Contributors:      rtcamp, milindmore22, vishal4669, aishwarryapande, aviralmittal89
+Contributors:      rtcamp, milindmore22, vishal4669, aishwarryapande, aviralmittal89, sanketparmar
 Tags:              ai, lmstudio, llm, local-ai, connector
 Requires at least: 7.0
-Tested up to:      7.1
-Stable tag:        1.2.0
+Tested up to:      7.2
+Stable tag:        1.2.5
 Requires PHP:      7.4
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,6 +21,8 @@ This plugin provides [LM Studio](https://lmstudio.ai/) integration for the WordP
 * Configure a default decision model on the settings page, defaulting to "Use model selected by AI Client".
 * Automatic model discovery from your running LM Studio instance with dedicated filtering for text and decision models.
 * Text generation tasks using LM Studio's API.
+* Function (tool) calling support via LM Studio's OpenAI-compatible `/v1/chat/completions` endpoint for WordPress Abilities and AI Workspace.
+* Embedding generation support for LM Studio embedding models.
 * Automatic protocol support for both System One (/v1/systemone) and OpenAI-compatible (/v1/decisions, /v1/decision) endpoints.
 * Multimodal decision making support with image inputs for vision-capable decision models (e.g. Clef-Flash, OpenJev, d1-omni, Decision 3.0).
 * Vision-capable models, such as those used for generating alt-text, can process both text and images.
@@ -92,6 +94,14 @@ The source code is available on <a href="https://github.com/rtCamp/ai-provider-f
 
 == Changelog ==
 
+= 1.2.5 =
+
+* Added function (tool) calling support via LM Studio's OpenAI-compatible `/v1/chat/completions` endpoint for WordPress Abilities and AI Workspace.
+* Added embedding generation support (`LMStudioEmbeddingGenerationModel`) for LM Studio embedding models.
+* Encoded empty JSON schemas as objects and sent a default object schema for tools without declared parameters.
+* Updated npm and Composer dependencies, including security audit overrides.
+* Updated GitHub Actions workflows to the latest versions.
+
 = 1.2.0 =
 
 * Added decision model capability support with automatic negotiation for System One (/v1/systemone) and OpenAI-compatible (/v1/decisions, /v1/decision) endpoints.
@@ -130,6 +140,10 @@ The source code is available on <a href="https://github.com/rtCamp/ai-provider-f
 * Automatic localhost allowlisting and extended HTTP timeout for local inference.
 
 == Upgrade Notice ==
+
+= 1.2.5 =
+
+* Adds function (tool) calling support for WordPress Abilities and AI Workspace, embedding generation support, and dependency/security updates.
 
 = 1.2.0 =
 
