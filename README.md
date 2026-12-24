@@ -1,6 +1,6 @@
 # Connector for LM Studio - Run Local AI Models in WordPress
 
-**Contributors:** [rtCamp](https://profiles.wordpress.org/rtcamp/), [milindmore22](https://profiles.wordpress.org/milindmore22), [vishal4669](https://profiles.wordpress.org/vishal4669/), [aviralmittal89](https://profiles.wordpress.org/aviralmittal89/)
+**Contributors:** [rtCamp](https://profiles.wordpress.org/rtcamp/), [milindmore22](https://profiles.wordpress.org/milindmore22), [vishal4669](https://profiles.wordpress.org/vishal4669/), [aviralmittal89](https://profiles.wordpress.org/aviralmittal89/), [sanketparmar](https://profiles.wordpress.org/sanketparmar/)
 
 **Tags:** WordPress, AI, LM Studio, Local AI, Text Generation, Vision, Language Models, Self-hosted
 
@@ -49,12 +49,13 @@ The plugin communicates with LM Studio's REST API:
 | `GET /api/v1/models` | Populate the model dropdown in settings and list models |
 | `POST /api/v1/chat` | Text generation requests |
 | `POST /v1/chat/completions` | Text generation requests that use function (tool) calling |
+| `POST /v1/embeddings` | Embedding generation requests |
 | `POST /v1/systemone` | Decision requests via System One (Jev-compatible) endpoint |
 | `POST /v1/decisions` | Decision requests via OpenAI-compatible endpoint |
 
 ### Limitations
 
-- Only LLM-type models loaded in LM Studio are supported; embedding-only models are filtered out.
+- Only LLM-type models loaded in LM Studio are shown in the text generation dropdown; embedding models are handled separately via the embedding generation model.
 - Image *generation* (text-to-image) is not supported — only image *input* for vision models.
 - Only the single model configured in settings is used as the default; per-request model selection is controlled by the AI Client.
 
@@ -62,8 +63,8 @@ The plugin communicates with LM Studio's REST API:
 
 - **WordPress:** 7.0 or higher
 - **Requires at least:** 7.0
-- **Tested up to:** 7.1
-- **Stable tag:** 1.2.0
+- **Tested up to:** 7.2
+- **Stable tag:** 1.2.5
 - **PHP:** 7.4 or higher
 - **Requires PHP:** 7.4
 - **LM Studio:** Local server must be running and accessible

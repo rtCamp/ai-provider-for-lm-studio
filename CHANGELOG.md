@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.5
+- Added function (tool) calling support via LM Studio's OpenAI-compatible `/v1/chat/completions` endpoint for WordPress Abilities and AI Workspace.
+- Added embedding generation support (`LMStudioEmbeddingGenerationModel`) for LM Studio embedding models.
+- Encoded empty JSON schemas as objects and sent a default object schema for tools without declared parameters.
+- Updated npm and Composer dependencies, including security audit overrides.
+- Updated GitHub Actions workflows to the latest versions.
+
 ## 1.2.0
 - Added decision model support with automatic negotiation across System One (/v1/systemone) and OpenAI-compatible (/v1/decisions, /v1/decision) endpoints.
 - Added default decision model setting on the admin settings page, defaulting to "Use model selected by AI Client".
