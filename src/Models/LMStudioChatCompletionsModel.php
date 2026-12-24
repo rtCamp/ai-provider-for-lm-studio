@@ -55,6 +55,15 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	private const SCHEMA_LIST_KEYS = [ 'anyOf', 'allOf', 'oneOf' ];
 
 	/**
+	 * JSON schema keywords holding literal data values that must not be rewritten as schemas.
+	 *
+	 * @since 1.2.5
+	 *
+	 * @var string[]
+	 */
+	private const VALUE_KEYS = [ 'default', 'examples', 'enum', 'const' ];
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.3.0
@@ -151,9 +160,6 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 			}
 
 			$parameters = $this->encodeEmptySchemasAsObjects( $parameters );
-			if ( 'object' === ( $parameters['type'] ?? null ) && ! array_key_exists( 'properties', $parameters ) ) {
-				$parameters['properties'] = new \stdClass();
-			}
 
 			$tools[ $index ]['function']['parameters'] = $parameters;
 		}
@@ -181,9 +187,13 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 				$schema[ $key ] = array_map( [ $this, 'encodeListItem' ], $value );
 			} elseif ( in_array( $key, self::SCHEMA_KEYS, true ) ) {
 				$schema[ $key ] = $this->encodeSubSchema( $value );
-			} else {
+			} elseif ( ! in_array( $key, self::VALUE_KEYS, true ) ) {
 				$schema[ $key ] = $this->encodeEmptySchemasAsObjects( $value );
 			}
+		}
+
+		if ( 'object' === ( $schema['type'] ?? null ) && ! array_key_exists( 'properties', $schema ) ) {
+			$schema['properties'] = new \stdClass();
 		}
 
 		return $schema;
