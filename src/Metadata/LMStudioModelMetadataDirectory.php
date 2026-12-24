@@ -181,7 +181,7 @@ class LMStudioModelMetadataDirectory extends AbstractApiBasedModelMetadataDirect
 	/**
 	 * Builds a ModelMetadata object for an embedding model.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param string               $model_name The model name.
 	 * @param array<string, mixed> $details    The model entry data from /api/v1/models.

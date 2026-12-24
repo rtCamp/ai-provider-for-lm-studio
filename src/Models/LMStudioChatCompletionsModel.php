@@ -4,7 +4,7 @@
  *
  * @package rtCamp\AIProviderForLMStudio
  *
- * @since 1.3.0
+ * @since 1.2.5
  */
 
 declare( strict_types=1 );
@@ -23,14 +23,14 @@ use rtCamp\AIProviderForLMStudio\Settings\LMStudioSettings;
  *
  * Used for function calling, which LM Studio's native /api/v1/chat endpoint does not support.
  *
- * @since 1.3.0
+ * @since 1.2.5
  */
 class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGenerationModel {
 
 	/**
 	 * JSON schema keywords whose value is a map of schemas.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @var string[]
 	 */
@@ -39,7 +39,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * JSON schema keywords whose value is a single schema.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @var string[]
 	 */
@@ -48,7 +48,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * JSON schema keywords whose value is a list of schemas.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @var string[]
 	 */
@@ -66,7 +66,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array $prompt Prompt messages.
 	 * @phpstan-param list<\WordPress\AiClient\Messages\DTO\Message> $prompt
@@ -89,7 +89,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	 * The base class accepts one function response per message, but the AI Client returns the results of
 	 * parallel calls in a single message, so each part is sent as its own message.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array       $messages          Prompt messages.
 	 * @param string|null $system_instruction System instruction.
@@ -130,7 +130,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	 *
 	 * LM Studio expects the schema wrapped as `{name, schema}`, as in the OpenAI API.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array<string, mixed>|null $output_schema The output schema.
 	 * @return array<string, mixed>
@@ -158,7 +158,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	 * LM Studio rejects an empty schema or `properties` encoded as `[]`, as an empty PHP array is, and object
 	 * parameters without `properties`.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array $function_declarations The function declarations.
 	 * @phpstan-param list<\WordPress\AiClient\Tools\DTO\FunctionDeclaration> $function_declarations
@@ -188,7 +188,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * Replaces every empty array that holds a schema or a map of schemas with an object.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array<mixed> $schema JSON schema.
 	 * @return array<mixed>
@@ -220,7 +220,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * Encodes a map of schemas, such as `properties`, so that it and each empty schema in it are objects.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array<mixed> $schemas Map of schemas.
 	 * @return array<mixed>|\stdClass
@@ -244,7 +244,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * Encodes one schema in a list such as `anyOf`, sending an empty one as an object.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param mixed $schema JSON schema.
 	 * @return mixed
@@ -256,7 +256,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * Encodes a sub-schema, sending an empty one as an object.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array<mixed> $schema JSON schema.
 	 * @return array<mixed>|\stdClass
@@ -268,7 +268,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * Checks whether any of the message parts is a function response.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param \WordPress\AiClient\Messages\DTO\MessagePart[] $parts Message parts.
 	 * @return bool
@@ -286,7 +286,7 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param \WordPress\AiClient\Providers\Http\Enums\HttpMethodEnum $method  The HTTP method.
 	 * @param string                                                  $path    The API endpoint path, relative to /v1.

@@ -4,7 +4,7 @@
  *
  * @package rtCamp\AIProviderForLMStudio
  *
- * @since 1.3.0
+ * @since 1.2.5
  */
 
 declare( strict_types=1 );
@@ -30,7 +30,7 @@ use rtCamp\AIProviderForLMStudio\Provider\LMStudioProvider;
  *
  * Uses LM Studio's OpenAI-compatible /v1/embeddings endpoint.
  *
- * @since 1.3.0
+ * @since 1.2.5
  *
  * @phpstan-type EmbeddingData array{embedding?: list<float|int>, index?: int}
  * @phpstan-type UsageData array{prompt_tokens?: int, total_tokens?: int}
@@ -41,7 +41,7 @@ class LMStudioEmbeddingGenerationModel extends AbstractApiBasedModel implements 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array $inputs The inputs to embed, one embedding generated per input.
 	 * @phpstan-param list<\WordPress\AiClient\Messages\DTO\MessagePart> $inputs
@@ -73,7 +73,7 @@ class LMStudioEmbeddingGenerationModel extends AbstractApiBasedModel implements 
 	/**
 	 * Prepares parameters for LM Studio's /v1/embeddings endpoint.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array $inputs The inputs to generate embeddings for.
 	 * @phpstan-param list<\WordPress\AiClient\Messages\DTO\MessagePart> $inputs
@@ -142,7 +142,7 @@ class LMStudioEmbeddingGenerationModel extends AbstractApiBasedModel implements 
 	/**
 	 * Creates a request for embedding generation.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param \WordPress\AiClient\Providers\Http\Enums\HttpMethodEnum $method  The HTTP method.
 	 * @param string                                                  $path    The API endpoint path.
@@ -171,7 +171,7 @@ class LMStudioEmbeddingGenerationModel extends AbstractApiBasedModel implements 
 	/**
 	 * Parses the response from LM Studio's /v1/embeddings endpoint into an EmbeddingResult.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param \WordPress\AiClient\Providers\Http\DTO\Response $response The HTTP response.
 	 * @return \WordPress\AiClient\Results\DTO\EmbeddingResult The parsed embedding result.
@@ -255,7 +255,7 @@ class LMStudioEmbeddingGenerationModel extends AbstractApiBasedModel implements 
 	 * LM Studio may need extra time when loading an embedding model into memory,
 	 * so use a longer default timeout than the transport default.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @return \WordPress\AiClient\Providers\Http\DTO\RequestOptions
 	 */
