@@ -84,7 +84,7 @@ class LMStudioTextGenerationModel extends AbstractApiBasedModel implements TextG
 	/**
 	 * Checks whether the request declares functions or carries a function call or response.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @param array $prompt Prompt messages.
 	 * @phpstan-param list<Message> $prompt
@@ -109,7 +109,7 @@ class LMStudioTextGenerationModel extends AbstractApiBasedModel implements TextG
 	/**
 	 * Creates the chat completions model that handles function calling, with this model's settings.
 	 *
-	 * @since 1.3.0
+	 * @since 1.2.5
 	 *
 	 * @return \rtCamp\AIProviderForLMStudio\Models\LMStudioChatCompletionsModel
 	 */

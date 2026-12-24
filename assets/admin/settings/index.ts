@@ -227,12 +227,19 @@ const renderReasoning = ( savedReasoning: string ): void => {
 	const capabilities = modelId ? modelCapabilitiesMap[ modelId ] : null;
 	const reasoning = capabilities?.reasoning || null;
 
-	// If this model does not support reasoning features, hide the UI section entirely.
+	const hiddenInput = document.getElementById(
+		'ai_provider_for_lm_studio_settings-reasoning'
+	) as HTMLInputElement | null;
+
+	// If this model does not support reasoning features, clear the value and hide the UI section.
 	if (
 		! reasoning ||
 		! Array.isArray( reasoning.allowed_options ) ||
 		reasoning.allowed_options.length === 0
 	) {
+		if ( hiddenInput ) {
+			hiddenInput.value = '';
+		}
 		container.classList.remove( 'lmstudio-visible' );
 		container.style.display = 'none';
 		const tr = container.closest( 'tr' );
@@ -249,10 +256,6 @@ const renderReasoning = ( savedReasoning: string ): void => {
 		savedReasoning && options.includes( savedReasoning )
 			? savedReasoning
 			: modelDefault;
-
-	const hiddenInput = document.getElementById(
-		'ai_provider_for_lm_studio_settings-reasoning'
-	) as HTMLInputElement | null;
 
 	// Sync the hidden form input so it saves correctly when the user submits the settings page.
 	if ( hiddenInput ) {
