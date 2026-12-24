@@ -125,11 +125,18 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	 * @return array<string, mixed>
 	 */
 	protected function prepareResponseFormatParam( ?array $output_schema ): array {
+		$schema = empty( $output_schema )
+			? [
+				'type'       => 'object',
+				'properties' => new \stdClass(),
+			]
+			: $this->encodeSubSchema( $output_schema );
+
 		return [
 			'type'        => 'json_schema',
 			'json_schema' => [
 				'name'   => 'response',
-				'schema' => $this->encodeSubSchema( $output_schema ?? [ 'type' => 'object' ] ),
+				'schema' => $schema,
 			],
 		];
 	}
