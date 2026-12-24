@@ -106,9 +106,20 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 				continue;
 			}
 
+			$other_parts = [];
 			foreach ( $parts as $part ) {
-				$split_messages[] = new Message( $message->getRole(), [ $part ] );
+				if ( $part->getType()->isFunctionResponse() ) {
+					$split_messages[] = new Message( $message->getRole(), [ $part ] );
+				} else {
+					$other_parts[] = $part;
+				}
 			}
+
+			if ( [] === $other_parts ) {
+				continue;
+			}
+
+			$split_messages[] = new Message( $message->getRole(), $other_parts );
 		}
 
 		return parent::prepareMessagesParam( $split_messages, $system_instruction );
