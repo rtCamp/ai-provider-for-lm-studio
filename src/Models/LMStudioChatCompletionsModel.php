@@ -71,9 +71,16 @@ class LMStudioChatCompletionsModel extends AbstractOpenAiCompatibleTextGeneratio
 	 * @param array $prompt Prompt messages.
 	 * @phpstan-param list<\WordPress\AiClient\Messages\DTO\Message> $prompt
 	 * @return array<string, mixed>
+	 * @throws \InvalidArgumentException When both tools and response_format are set.
 	 */
 	protected function prepareGenerateTextParams( array $prompt ): array {
 		$params = parent::prepareGenerateTextParams( $prompt );
+
+		if ( isset( $params['tools'], $params['response_format'] ) ) {
+			throw new \InvalidArgumentException(
+				__( 'LM Studio does not support tools (function calling) and JSON output (response_format) in the same request.', 'ai-provider-for-lm-studio' )
+			);
+		}
 
 		$selected_model = LMStudioSettings::get_selected_model();
 		if ( '' !== $selected_model ) {
