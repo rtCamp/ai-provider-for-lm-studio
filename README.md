@@ -48,6 +48,7 @@ The plugin communicates with LM Studio's REST API:
 |---|---|
 | `GET /api/v1/models` | Populate the model dropdown in settings and list models |
 | `POST /api/v1/chat` | Text generation requests |
+| `POST /v1/chat/completions` | Text generation requests that use function (tool) calling |
 | `POST /v1/systemone` | Decision requests via System One (Jev-compatible) endpoint |
 | `POST /v1/decisions` | Decision requests via OpenAI-compatible endpoint |
 
@@ -141,6 +142,16 @@ You can use Connector for LM Studio for any WordPress AI Client feature that sup
 - Title generation
 - Excerpt generation
 - Content summarization
+
+### Function (Tool) Calling
+
+Requests that declare functions, or that carry function calls and responses from earlier turns, are sent to LM Studio's OpenAI-compatible `/v1/chat/completions` endpoint, which returns tool calls to WordPress. All other text generation keeps using `/api/v1/chat`. This lets WordPress Abilities and AI Workspace use LM Studio models.
+
+Tool calling works best with models that have native tool use support in LM Studio (shown with a hammer badge), such as Qwen 2.5, Llama 3.1 and 3.2, and Mistral. Other models fall back to LM Studio's default tool use and may return malformed calls as plain text.
+
+The Reasoning setting is not sent with function calling requests.
+
+LM Studio does not accept JSON output (`response_format`) and tools in the same request. It returns a 400 error.
 
 ### Multimodal (Vision) Input
 

@@ -51,6 +51,16 @@ class LMStudioTextGenerationModel extends AbstractApiBasedModel implements TextG
 	 * @throws \WordPress\AiClient\Providers\Http\Exception\ResponseException When LM Studio returns an invalid response payload.
 	 */
 	public function generateTextResult( array $prompt ): GenerativeAiResult {
+		if ( $this->usesFunctionCalling( $prompt ) ) {
+			$chat_model = $this->createChatCompletionsModel();
+
+			return Plugin::with_lmstudio_http_context(
+				static function () use ( $chat_model, $prompt ): GenerativeAiResult {
+					return $chat_model->generateTextResult( $prompt );
+				}
+			);
+		}
+
 		$params  = $this->prepareGenerateTextParams( $prompt );
 		$request = $this->createRequest(
 			HttpMethodEnum::POST(),
@@ -69,6 +79,48 @@ class LMStudioTextGenerationModel extends AbstractApiBasedModel implements TextG
 		ResponseUtil::throwIfNotSuccessful( $response );
 
 		return $this->parseResponseToGenerativeAiResult( $response );
+	}
+
+	/**
+	 * Checks whether the request declares functions or carries a function call or response.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array $prompt Prompt messages.
+	 * @phpstan-param list<Message> $prompt
+	 * @return bool
+	 */
+	private function usesFunctionCalling( array $prompt ): bool {
+		if ( ! empty( $this->getConfig()->getFunctionDeclarations() ) ) {
+			return true;
+		}
+
+		foreach ( $prompt as $message ) {
+			foreach ( $message->getParts() as $part ) {
+				if ( $part->getType()->isFunctionCall() || $part->getType()->isFunctionResponse() ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Creates the chat completions model that handles function calling, with this model's settings.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @return \rtCamp\AIProviderForLMStudio\Models\LMStudioChatCompletionsModel
+	 */
+	private function createChatCompletionsModel(): LMStudioChatCompletionsModel {
+		$chat_model = new LMStudioChatCompletionsModel( $this->metadata(), $this->providerMetadata() );
+		$chat_model->setConfig( $this->getConfig() );
+		$chat_model->setRequestOptions( $this->prepareRequestOptionsForTextGeneration() );
+		$chat_model->setHttpTransporter( $this->getHttpTransporter() );
+		$chat_model->setRequestAuthentication( $this->getRequestAuthentication() );
+
+		return $chat_model;
 	}
 
 	/**
